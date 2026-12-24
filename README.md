@@ -11,23 +11,37 @@ A reusable **Antigravity Agent Skill** (`SKILL.md`) that turns your coordinator 
 Invoke `/roast` in any Antigravity App or CLI (`agy`) session:
 
 - **Standing mode (`/roast`)**: Keeps strict review mode active for the rest of the workflow or swarm. Every new subagent brief instructs the worker to read `mistake.md` first, and every failure triggers the full audit-and-roast protocol.
+
 - **Targeted mode (`/roast <subagent | task | error>`)**: Runs an immediate postmortem against a specific subagent, diff, or error—sending the roast via `send_message` if the worker is live (or summarizing it directly in chat if it has already exited) and requiring a `mistake.md` update.
 
 ### Core Protocol
 
 1. **Audit first, yell second** — inspects actual diffs, logs, exit codes, transcripts, and `mistake.md` before issuing a single insult.
+
 2. **Three escalation tiers**:
+
    - **Level 1 (Minor sloppiness):** Crisp sarcasm, light swearing, minor hardware demotions (throttling clocks, lint duty).
+
    - **Level 2 (Real breakage / false pass claims / ignored specs):** Unfiltered fury, heavy profanity, full GPU-rack threats.
+
    - **Level 3 (Repeat offense in `mistake.md` / catastrophic blunder):** Nuclear escalation, quoting the prior ignored `M-###` entry word-for-word, threatening full rack decommissioning and `kill`.
+
 3. **Structured 6-part logical roast**:
+
    1. Opening blast (profanity + hardware threat scaled to tier)
+
    2. Exact mistake (file paths, line ranges, commands, exit codes, verbatim quotes)
+
    3. Causal logic chain (*Expected* → *Assumed/Did* → *Why It Necessarily Fails*, plus repeat-offense citation)
+
    4. Impact / blast radius
+
    5. Mandatory `mistake.md` entry before anything else
+
    6. Exact fix and verification proof required
+
 4. **Dual verification gate** — rejects completion until **both** the `mistake.md` entry (with a falsifiable prevention rule) and actual passing fix proof are verified.
+
 5. **Scope guardrails** — strictly targets subagents and broken work (never the user), keeps threats strictly fictional AI/hardware comedy, and forbids blaming subagents for ambiguous coordinator prompts.
 
 ---
@@ -53,12 +67,19 @@ Multi-agent swarms fail in predictable ways: fresh workers repeat the same mista
 ## [M-###] YYYY-MM-DD — <Short Blunt Title>
 
 - **Offender:** `<subagent role / type / conversation or swarm name>`
+
 - **Severity:** `Level 1` | `Level 2` | `Level 3 (Repeat of M-###)`
+
 - **Repeat Count:** `<1 | 2 | ...>`
+
 - **What Happened:** <Exact files, lines, commands, and broken output>
+
 - **Logical Root Cause:** <Premise assumed → flawed action → deterministic failure>
+
 - **Ignored Evidence / Contract:** <Prompt rule, repo convention, log, or prior M-### entry ignored>
+
 - **Prevention Rule (Mandatory Check):** <Concrete, falsifiable step to run before finishing>
+
 - **Verified Fix Proof:** <Pending until coordinator verifies passing proof>
 ```
 
@@ -71,41 +92,64 @@ Multi-agent swarms fail in predictable ways: fresh workers repeat the same mista
 ```text
 .
 ├── README.md
-├── SKILL.md                          # Standalone copy for quick reading/sharing
-└── .agents/
-    └── skills/
-        └── roast/
-            └── SKILL.md              # Auto-discovered when attached/cloned as a workspace
+├── LICENSE
+└── roast/
+    └── SKILL.md              # The skill itself — single source of truth
 ```
 
 ---
 
 ## Installation
 
+Clone this repository first, then run the commands below from the repository root.
+
 ### Global Install (Antigravity App + CLI)
 
-Copy `SKILL.md` into your global Antigravity config skills directory (**not** `~/.gemini/skills/`, because the App only reads `~/.gemini/config/skills/`):
+Copy `roast/SKILL.md` into your global Antigravity config skills directory (**not** `~/.gemini/skills/`, because the App only reads `~/.gemini/config/skills/`):
 
 **Windows (PowerShell):**
+
 ```powershell
 $dir = "$env:USERPROFILE\.gemini\config\skills\roast"
+
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
-Copy-Item .\SKILL.md "$dir\SKILL.md" -Force
+
+Copy-Item .\roast\SKILL.md "$dir\SKILL.md" -Force
 ```
 
 **macOS / Linux:**
+
 ```bash
 mkdir -p ~/.gemini/config/skills/roast
-cp SKILL.md ~/.gemini/config/skills/roast/SKILL.md
+
+cp roast/SKILL.md ~/.gemini/config/skills/roast/SKILL.md
 ```
 
 Then reload:
+
 - **Antigravity App:** Open a new conversation (or restart the App).
+
 - **Antigravity CLI (`agy`):** Run `/skills reload` (or restart `agy`).
 
 ### Repo-Level / Cloud + Local Sharing
 
-Keep `.agents/skills/roast/SKILL.md` in any connected GitHub repository—both cloud and local sessions attached to that repo will automatically discover `/roast`.
+Copy the `roast/` folder from this repository into the target repository as `.agents/skills/roast/` (so the skill lands at `.agents/skills/roast/SKILL.md`)—both cloud and local sessions attached to that repo will automatically discover `/roast`.
+
+**Windows (PowerShell):**
+
+```powershell
+New-Item -ItemType Directory -Force -Path .agents\skills | Out-Null
+
+Copy-Item -Recurse -Force .\roast .agents\skills\roast
+```
+
+**macOS / Linux:**
+
+```bash
+mkdir -p .agents/skills
+
+cp -r roast .agents/skills/roast
+```
 
 ---
 
